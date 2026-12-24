@@ -80,6 +80,7 @@ $argsList = @(
     "/platform:x86",
     "/optimize+",
     "/out:$outDll",
+    "/resource:$harmonyDll,UnlockFPS.Libs.0Harmony.dll",
     "/r:$fxDir\mscorlib.dll",
     "/r:$fxDir\System.dll",
     "/r:$fxDir\System.Core.dll",
@@ -90,7 +91,7 @@ $argsList = @(
     "/r:$xnaGraphics"
 ) + $sources
 
-Write-Host "Building UnlockFPS.dll against '$dgExe'..."
+Write-Host "Building self-contained UnlockFPS.dll (with embedded 0Harmony.dll) against '$dgExe'..."
 & dotnet @argsList
 if ($LASTEXITCODE -ne 0) {
     throw "Roslyn csc.dll compilation failed (exit code $LASTEXITCODE)"
@@ -133,5 +134,19 @@ New-Item -ItemType Directory -Force -Path $InstallDir | Out-Null
 Copy-Item -Force $outDll (Join-Path $InstallDir "UnlockFPS.dll")
 Copy-Item -Force (Join-Path $projDir "mod.conf") (Join-Path $InstallDir "mod.conf")
 Copy-Item -Force (Join-Path $projDir "README.txt") (Join-Path $InstallDir "README.txt")
+
+# Copy Steam Workshop / Mod Manager artwork (content/preview.png & content/screenshot.png)
+$srcContent = Join-Path $projDir "content"
+if (Test-Path $srcContent) {
+    $dstContent = Join-Path $InstallDir "content"
+    New-Item -ItemType Directory -Force -Path $dstContent | Out-Null
+    Copy-Item -Force (Join-Path $srcContent "*.png") $dstContent -ErrorAction SilentlyContinue
+}
+
+# Clean up any legacy in-folder fps_config.ini so Steam Workshop UPLOAD stays spotless
+$legacyIni = Join-Path $InstallDir "fps_config.ini"
+if (Test-Path $legacyIni) {
+    Remove-Item -Force $legacyIni -ErrorAction SilentlyContinue
+}
 
 Write-Host "Installed to: $InstallDir"

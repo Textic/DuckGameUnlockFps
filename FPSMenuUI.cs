@@ -445,7 +445,7 @@ namespace UnlockFPS
                 Graphics.DrawRect(new Vec2(PanelX, footerY), new Vec2(PanelX + PanelW, footerY + 1f), ColBorderInner, 0.84f, true, 1f);
                 _font.scale = new Vec2(0.85f, 0.85f);
                 _font.Draw("Mouse or Arrows + Enter   |   F3 / ESC: Close", PanelX + 12f, footerY + 7f, ColMuted, 0.86f, null, false);
-                _font.Draw("Changes apply live and auto-save to fps_config.ini", PanelX + 12f, footerY + 18f, new Color(105, 120, 142), 0.86f, null, false);
+                _font.Draw("Changes apply live and auto-save to Options/unlockfps.ini", PanelX + 12f, footerY + 18f, new Color(105, 120, 142), 0.86f, null, false);
 
                 // Subtle in-panel cursor dot for exact pointer alignment
                 float cx = _mouseCanvasPos.x;

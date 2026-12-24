@@ -2,6 +2,7 @@ using System;
 using System.Globalization;
 using System.IO;
 using System.Text;
+using DuckGame;
 
 namespace UnlockFPS
 {
@@ -19,6 +20,11 @@ namespace UnlockFPS
 
         private static string _configPath;
 
+        public static string ConfigPath
+        {
+            get { return _configPath; }
+        }
+
         public static void ResetDefaults()
         {
             Enabled = true;
@@ -32,13 +38,64 @@ namespace UnlockFPS
             Save();
         }
 
+        private static string ResolveConfigPath(string modDirectory)
+        {
+            // Store inside Duck Game's persistent user Options directory so Steam Workshop
+            // updates never overwrite user settings and UPLOAD never packages personal configs.
+            try
+            {
+                string optDir = DuckFile.optionsDirectory;
+                if (!string.IsNullOrEmpty(optDir))
+                {
+                    if (!Directory.Exists(optDir))
+                        Directory.CreateDirectory(optDir);
+                    return Path.Combine(optDir, "unlockfps.ini");
+                }
+            }
+            catch
+            {
+            }
+
+            try
+            {
+                string saveDir = DuckFile.saveDirectory;
+                if (!string.IsNullOrEmpty(saveDir))
+                {
+                    if (!Directory.Exists(saveDir))
+                        Directory.CreateDirectory(saveDir);
+                    return Path.Combine(saveDir, "unlockfps.ini");
+                }
+            }
+            catch
+            {
+            }
+
+            if (!string.IsNullOrEmpty(modDirectory))
+                return Path.Combine(modDirectory, "unlockfps.ini");
+
+            return null;
+        }
+
         public static void Load(string modDirectory)
         {
-            if (string.IsNullOrEmpty(modDirectory))
+            _configPath = ResolveConfigPath(modDirectory);
+            if (string.IsNullOrEmpty(_configPath))
                 return;
 
-            _configPath = Path.Combine(modDirectory, "fps_config.ini");
-            if (!File.Exists(_configPath))
+            // One-time migration from legacy in-mod-folder fps_config.ini
+            string sourceToRead = _configPath;
+            bool migrated = false;
+            if (!File.Exists(_configPath) && !string.IsNullOrEmpty(modDirectory))
+            {
+                string legacyPath = Path.Combine(modDirectory, "fps_config.ini");
+                if (File.Exists(legacyPath))
+                {
+                    sourceToRead = legacyPath;
+                    migrated = true;
+                }
+            }
+
+            if (!File.Exists(sourceToRead))
             {
                 Save();
                 return;
@@ -46,7 +103,7 @@ namespace UnlockFPS
 
             try
             {
-                string[] lines = File.ReadAllLines(_configPath);
+                string[] lines = File.ReadAllLines(sourceToRead);
                 foreach (string raw in lines)
                 {
                     string line = raw.Trim();
@@ -93,6 +150,11 @@ namespace UnlockFPS
                             break;
                     }
                 }
+
+                if (migrated)
+                {
+                    Save();
+                }
             }
             catch
             {
@@ -106,6 +168,10 @@ namespace UnlockFPS
 
             try
             {
+                string dir = Path.GetDirectoryName(_configPath);
+                if (!string.IsNullOrEmpty(dir) && !Directory.Exists(dir))
+                    Directory.CreateDirectory(dir);
+
                 var sb = new StringBuilder();
                 sb.AppendLine("# UnlockFPS Configuration for Duck Game (ClientMod)");
                 sb.AppendLine("# Press F3 in-game to open the interactive menu.");
