@@ -8,7 +8,7 @@ namespace UnlockFPS
     public static class FPSConfig
     {
         public static bool Enabled = true;
-        // 0 = ilimitado, >0 = limite de FPS exacto (ej. 120, 144, 165, 240, 360)
+        // 0 = uncapped, >0 = exact FPS limit (e.g. 120, 144, 165, 240, 360)
         public static int TargetFPS = 240;
         public static bool VSync = false;
         public static bool Interpolation = true;
@@ -107,31 +107,31 @@ namespace UnlockFPS
             try
             {
                 var sb = new StringBuilder();
-                sb.AppendLine("# Configuracion de UnlockFPS para Duck Game (ClientMod)");
-                sb.AppendLine("# Pulsa F3 dentro del juego para abrir el menu interactivo.");
+                sb.AppendLine("# UnlockFPS Configuration for Duck Game (ClientMod)");
+                sb.AppendLine("# Press F3 in-game to open the interactive menu.");
                 sb.AppendLine();
-                sb.AppendLine("# Activa o desactiva el desbloqueo de FPS (true / false)");
+                sb.AppendLine("# Enable or disable FPS unlocking (true / false)");
                 sb.AppendLine("Enabled=" + (Enabled ? "true" : "false"));
                 sb.AppendLine();
-                sb.AppendLine("# Limite de FPS cuando VSync=false (0 = ilimitado, recomendado 165 o 240)");
+                sb.AppendLine("# FPS cap when VSync=false (0 = uncapped, recommended 165 or 240)");
                 sb.AppendLine("TargetFPS=" + TargetFPS.ToString(CultureInfo.InvariantCulture));
                 sb.AppendLine();
-                sb.AppendLine("# Sincronizacion vertical a los Hz de tu monitor (true / false)");
+                sb.AppendLine("# Vertical sync to your monitor refresh rate (true / false)");
                 sb.AppendLine("VSync=" + (VSync ? "true" : "false"));
                 sb.AppendLine();
-                sb.AppendLine("# Interpolacion visual entre ticks de 60 UPS para movimiento fluido (true / false)");
+                sb.AppendLine("# Visual interpolation between 60 UPS ticks for smooth motion (true / false)");
                 sb.AppendLine("Interpolation=" + (Interpolation ? "true" : "false"));
                 sb.AppendLine();
-                sb.AppendLine("# Suavizado sub-pixel (evita saltos de 1/4 de pixel al interpolar) (true / false)");
+                sb.AppendLine("# Sub-pixel smoothing (avoids 1/4-pixel snapping while interpolating) (true / false)");
                 sb.AppendLine("SmoothSubpixel=" + (SmoothSubpixel ? "true" : "false"));
                 sb.AppendLine();
-                sb.AppendLine("# Mostrar contador nativo de UPS / FPS en la esquina superior izquierda (true / false)");
+                sb.AppendLine("# Show native UPS / FPS counter in top-left corner (true / false)");
                 sb.AppendLine("ShowFPSCounter=" + (ShowFPSCounter ? "true" : "false"));
                 sb.AppendLine();
-                sb.AppendLine("# Permitir tecla F3 para abrir/cerrar el menu de UnlockFPS (true / false)");
+                sb.AppendLine("# Allow F3 key to toggle the UnlockFPS menu (true / false)");
                 sb.AppendLine("MenuHotkey=" + (MenuHotkey ? "true" : "false"));
                 sb.AppendLine();
-                sb.AppendLine("# Maximo de ticks logicos de 60 Hz a recuperar tras un tiron (por defecto 4)");
+                sb.AppendLine("# Maximum 60 Hz logic catch-up ticks per frame after a hitch (default 4)");
                 sb.AppendLine("MaxLogicSteps=" + MaxLogicStepsPerFrame.ToString(CultureInfo.InvariantCulture));
 
                 File.WriteAllText(_configPath, sb.ToString(), Encoding.UTF8);
@@ -151,7 +151,7 @@ namespace UnlockFPS
 
         public static string Summary()
         {
-            string cap = VSync ? "VSync (Hz monitor)" : (TargetFPS <= 0 ? "Ilimitado" : TargetFPS + " FPS");
+            string cap = VSync ? "VSync (Monitor Hz)" : (TargetFPS <= 0 ? "Uncapped" : TargetFPS + " FPS");
             return string.Format(
                 "Enabled={0}, Cap={1}, Interp={2}, Subpixel={3}",
                 Enabled, cap, Interpolation, SmoothSubpixel);

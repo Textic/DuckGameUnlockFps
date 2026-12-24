@@ -232,7 +232,7 @@ namespace UnlockFPS
             }
             catch (Exception ex)
             {
-                DevConsole.Log("|DGYELLOW|[UnlockFPS] Aviso parche opcional " + name + ": " + ex.Message);
+                DevConsole.Log("|DGYELLOW|[UnlockFPS] Optional patch warning (" + name + "): " + ex.Message);
             }
         }
 
@@ -247,7 +247,7 @@ namespace UnlockFPS
                 _layerDarken(__instance) = __state;
         }
 
-        // --- ParallaxZone.RenderSprites (evita llamar Thing.Update() en sub-frames) ---
+        // --- ParallaxZone.RenderSprites (prevents calling Thing.Update() on interpolated sub-frames) ---
         private static bool ParallaxZone_RenderSprites_Prefix(ParallaxZone __instance, Vec2 position)
         {
             if (!ShouldGuardSubFrame())
@@ -287,7 +287,7 @@ namespace UnlockFPS
                     if (s2.position.x > 450f)
                         s2.position.x -= 500f;
                     s2.depth = dep;
-                    // Sin s2.Update() en sub-frames!
+                    // Skip s2.Update() on interpolated sub-frames
                     s2.Draw();
                     s2.position.x -= __instance.scroll;
                     s2.position -= position;

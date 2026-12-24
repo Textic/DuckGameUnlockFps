@@ -87,7 +87,7 @@ namespace UnlockFPS
             if (_inOriginalUpdate)
                 return true;
 
-            // Actualizar input del menu F3 siempre (incluso si UnlockFPS esta en OFF o en pausa)
+            // Always process F3 menu input (even when paused or when FPS unlock is OFF)
             FPSMenuUI.UpdateInput();
 
             if (!FPSConfig.Enabled || !MonoMain.started || NetworkDebugger.enabled)
@@ -96,7 +96,7 @@ namespace UnlockFPS
                 FrameClock.RecordLogicTick();
                 if (FPSMenuUI.IsOpen)
                 {
-                    // Dejar correr el Update vanilla y luego asegurar cursor visible
+                    // Run vanilla Update, then keep cursor visible while menu is open
                     _inOriginalUpdate = true;
                     try
                     {
@@ -215,21 +215,21 @@ namespace UnlockFPS
             {
                 __state.Guarded = true;
 
-                // 1. Mantener animaciones SpriteMap a 60 Hz exactos
+                // 1. Keep SpriteMap animations locked at 60 Hz
                 Graphics.frameFlipFlop = !Graphics.frameFlipFlop;
 
-                // 2. Evitar saturar el buffer de Highlights/Replays
+                // 2. Prevent Highlights/Replays ring buffer from filling faster than 60 FPS
                 if (Recorder.currentRecording != null)
                 {
                     __state.SavedRecording = Recorder.currentRecording;
                     Recorder.currentRecording = null;
                 }
 
-                // 3. Aislar RNG global en sub-frames
+                // 3. Isolate global RNG on interpolated sub-frames
                 __state.SavedRando = Rando.generator;
                 Rando.generator = new Random(FrameClock.LogicTickSeed);
 
-                // 4. Preservar fade/dim del shader de pausa
+                // 4. Preserve pause shader fade/dim values
                 if (_pauseMaterialField != null)
                 {
                     var pm = _pauseMaterialField.GetValue(null) as MaterialPause;

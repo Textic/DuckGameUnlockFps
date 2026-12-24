@@ -184,7 +184,7 @@ namespace UnlockFPS
 
             _captureTick++;
 
-            // 1. Capturar camaras
+            // 1. Capture cameras
             CollectCameras(level);
             foreach (Camera cam in _uniqueCams)
             {
@@ -196,7 +196,7 @@ namespace UnlockFPS
                 };
             }
 
-            // 2. Capturar entidades dinamicas, balas y zonas de parallax
+            // 2. Capture dynamic entities, bullets, and parallax zones
             if (level.things != null)
             {
                 foreach (Thing t in level.things.updateList)
@@ -267,7 +267,7 @@ namespace UnlockFPS
                 }
             }
 
-            // Podar referencias viejas cada 60 ticks (~1 segundo) para evitar crecimiento
+            // Prune stale references every 64 ticks (~1 second) to prevent memory growth
             if ((_captureTick & 63) == 0)
             {
                 PruneStaleEntries();
@@ -307,10 +307,10 @@ namespace UnlockFPS
             if (alpha < 0f) alpha = 0f;
             if (alpha > 1f) alpha = 1f;
 
-            // Aplicar suavizado sub-pixel
+            // Apply sub-pixel smoothing
             FrameClock.ApplySnapSetting();
 
-            // 1. Interpolar camaras
+            // 1. Interpolate cameras
             _restoreCams.Clear();
             CollectCameras(level);
             foreach (Camera cam in _uniqueCams)
@@ -342,7 +342,7 @@ namespace UnlockFPS
                     prev.Size.y + (curSize.y - prev.Size.y) * alpha);
             }
 
-            // 2. Interpolar entidades dinamicas y parallax
+            // 2. Interpolate dynamic entities and parallax
             _restoreThings.Clear();
             _restoreZones.Clear();
             _restoreBullets.Clear();
@@ -426,7 +426,7 @@ namespace UnlockFPS
                     float curAng = t._angle;
                     float curZ = t.z;
 
-                    // Guardia anti-pool / anti-teletransporte / cambio de propietario o giro rapido
+                    // Guard against hidden network pools, teleports, owner switches, and quick flips
                     if (Math.Abs(cur.y) > HiddenPoolYLimit || Math.Abs(prev.Position.y) > HiddenPoolYLimit)
                         continue;
 

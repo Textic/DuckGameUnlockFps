@@ -211,7 +211,7 @@ namespace UnlockFPS
             }
             catch (Exception ex)
             {
-                DevConsole.Log("|DGRED|[UnlockFPS] Error aplicando configuracion grafica: " + ex.Message);
+                DevConsole.Log("|DGRED|[UnlockFPS] Failed to apply graphics settings: " + ex.Message);
             }
         }
 

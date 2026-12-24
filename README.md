@@ -1,56 +1,56 @@
 # DuckGame UnlockFPS (`ClientMod`)
 
-Mod de cliente (`ClientMod`) con **Harmony 2** para **Duck Game** (`v1.1 / DG 2020+`) que desbloquea los FPS por encima del límite original de 60 FPS manteniendo la simulación física y de red fija a **60 UPS exactos**, con **interpolación visual suave** y un **menú interactivo integrado con `F3`**.
+A Harmony 2 **ClientMod** for **Duck Game** (`v1.1 / DG 2020+`) that unlocks the frame rate beyond the stock 60 FPS cap while keeping physics and networking locked at **60 UPS**, with **smooth visual interpolation** and an **interactive `F3` overlay menu**.
 
-## Características
+## Features
 
-- **60 UPS fijos + FPS desbloqueados:** desacopla `MonoMain.Update` (acumulador de alta precisión a 60 Hz) de `MonoMain.Draw`, permitiendo jugar a **120 / 144 / 165 / 240 / 360 FPS o ilimitados** (o sincronizado con `VSync` a los Hz reales de tu monitor).
-- **Interpolación visual + suavizado sub-píxel:** interpola suavemente entidades dinámicas (`Thing`), patos, armas, proyectiles (`Bullet`), cámaras (`Camera`/`FollowCam`) y zonas de `ParallaxBackground` con protección anti-teletransporte (portales, Warpgun, spawns y pools de red) y ajuste de `Graphics.snap`.
-- **Menú interactivo en tiempo real (`F3`):** funciona en cualquier pantalla (título, lobby, partida, pausa, arcade o editor), navegable con **mouse o teclado** (`↑`/`↓`, `←`/`→`, `Enter`, `F3`/`ESC`), mostrando medidores en vivo de `UPS` / `FPS` y el estado de `ModHash`.
-- **Compatible con multijugador online vanilla:** hereda de `ClientMod` (`DisabledMod`), manteniendo `ModLoader.modHash == "nomods"` y sin pausar la sesión de red al abrir el menú.
-- **Corrección de efectos acoplados a `Draw()`:**
-  - Mantiene todas las animaciones `SpriteMap` a 60 Hz reales (`Graphics.frameFlipFlop`).
-  - Evita que los Highlights / Replays (`Recorder.currentRecording.NextFrame()`) se aceleren o saturen.
-  - Aísla el RNG global (`Rando.generator`) en sub-frames interpolados.
-  - Protege mutaciones de estado en `Layer.Begin`, `ParallaxZone.RenderSprites`, `ContextBackgroundTile`, `ExplosionPart`, `HotnessAnimation`, `GameLevel`, `GameMode`, `Duck`, `Holster`, `ItemSpawner`, `TeamHat`, `TeamSelect2`, `PipeTileset`, `PineTree`, `ChaingunBullet`, `RockIntro`, `ConnectingScreen`, `JoinServer` y `DisconnectFromGame`.
+- **Fixed 60 UPS + Unlocked FPS:** Decouples `MonoMain.Update` (high-precision 60 Hz accumulator) from `MonoMain.Draw`, supporting **120 / 144 / 165 / 240 / 360 FPS or uncapped** frame rates, or **VSync** locked to your monitor's refresh rate.
+- **Visual Interpolation + Sub-pixel Smoothing:** Smoothly interpolates dynamic entities (`Thing`), ducks, weapons, projectiles (`Bullet`), cameras (`Camera`/`FollowCam`), and `ParallaxBackground` zones, with teleport guards (portals, Warpgun, spawns, hidden network pools) and `Graphics.snap` adjustment.
+- **Interactive In-Game Menu (`F3`):** Works on any screen (title, lobby, match, pause, arcade, editor) with **mouse or keyboard** (`Up`/`Down`, `Left`/`Right`, `Enter`, `F3`/`ESC`), featuring a live `UPS | FPS` meter and `ModHash` status indicator.
+- **Vanilla Online Multiplayer Compatible:** Inherits `ClientMod` (`DisabledMod`), keeping `ModLoader.modHash == "nomods"` and never pausing the network session when opening the menu.
+- **Draw-Time Side-Effect Fixes:**
+  - Keeps all `SpriteMap` animations running at true 60 Hz (`Graphics.frameFlipFlop`).
+  - Prevents Highlights / Replays (`Recorder.currentRecording.NextFrame()`) from running fast or overflowing.
+  - Isolates global RNG (`Rando.generator`) on interpolated sub-frames.
+  - Preserves state across sub-frames in `Layer.Begin`, `ParallaxZone.RenderSprites`, `ContextBackgroundTile`, `ExplosionPart`, `HotnessAnimation`, `GameLevel`, `GameMode`, `Duck`, `Holster`, `ItemSpawner`, `TeamHat`, `TeamSelect2`, `PipeTileset`, `PineTree`, `ChaingunBullet`, `RockIntro`, `ConnectingScreen`, `JoinServer`, and `DisconnectFromGame`.
 
-## Controles y Comandos
+## Controls & Console Commands
 
-| Atajo / Comando | Acción |
+| Key / Command | Action |
 | :--- | :--- |
-| **`F3`** | Abre o cierra el menú interactivo de **UnlockFPS** |
-| **`ESC`** | Cierra el menú si está abierto |
-| `fpsmenu` | Abre o cierra el menú desde la consola del juego |
-| `fpscap <0\|60..1000>` | Cambia el límite de FPS (`0` = ilimitado, ej. `fpscap 165`, `fpscap 240`, `fpscap 0`) |
-| `fpsvsync` | Alterna `VSync` (sincroniza con los Hz del monitor) |
-| `fpsinterp` | Alterna la interpolación visual |
-| `fpssnap` | Alterna el suavizado sub-píxel (`Graphics.snap`) |
-| `fpsunlock` | Activa o desactiva el mod en caliente (vuelve a 60 FPS vanilla) |
-| `fpsstatus` | Muestra la configuración actual y el `ModHash` |
+| **`F3`** | Open or close the **UnlockFPS** interactive menu |
+| **`ESC`** | Close the menu when open |
+| `fpsmenu` | Toggle the interactive menu from the DevConsole |
+| `fpscap <0\|60..1000>` | Set FPS limit (`0` = uncapped, e.g. `fpscap 165`, `fpscap 240`, `fpscap 0`) |
+| `fpsvsync` | Toggle `VSync` (sync to monitor refresh rate) |
+| `fpsinterp` | Toggle visual interpolation |
+| `fpssnap` | Toggle sub-pixel smoothing (`Graphics.snap`) |
+| `fpsunlock` | Toggle the entire mod on/off live (returns to vanilla 60 FPS) |
+| `fpsstatus` | Print current settings and `ModHash` |
 
-Todos los cambios se guardan automáticamente en `fps_config.ini` dentro de la carpeta del mod.
+All settings are automatically persisted to `fps_config.ini` inside the mod folder.
 
-## Compilación e Instalación
+## Building & Installing
 
-### Requisitos
-- **Duck Game** (Steam, v1.1 / 2020+) con XNA Framework 4.0 instalado en Windows.
-- **`0Harmony.dll` (v2.x)** en el directorio de Duck Game (o junto a este repositorio).
-- **.NET SDK** (para Roslyn `csc.dll`) + .NET Framework 4.x en Windows.
+### Requirements
+- **Duck Game** (Steam, v1.1 / 2020+) with XNA Framework 4.0 installed on Windows.
+- **`0Harmony.dll` (v2.x)** in your Duck Game directory (or placed next to this repository).
+- **.NET SDK** (provides Roslyn `csc.dll`) + .NET Framework 4.x on Windows.
 
-### Compilar e instalar automáticamente
+### Build & Auto-Install
 ```powershell
 .\build.ps1
 ```
-El script detecta automáticamente tu instalación de Duck Game y tu carpeta de `Mods\<SteamID>\Mods\UnlockFPS` (también puedes pasar `-DuckGameDir`, `-InstallDir` o `-SkipInstall`).
+The build script automatically detects your Duck Game installation and your `Mods\UnlockFPS` folder (you can also pass `-DuckGameDir`, `-InstallDir`, or `-SkipInstall`).
 
-## Estructura del Proyecto
+## Project Structure
 
-- `UnlockFPSMod.cs` — Punto de entrada (`ClientMod`), registro de comandos y fallback de resolución para `0Harmony.dll`.
-- `HarmonyBootstrap.cs` — Inicialización aislada de Harmony 2 y subsistemas.
-- `FrameClock.cs` — Reloj de paso fijo a 60 UPS, medidores en vivo, control de `IsFixedTimeStep`/`VSync` y limitador híbrido (`timeBeginPeriod(1)` + Sleep/SpinWait).
-- `LoopPatches.cs` — Parches Harmony sobre `MonoMain`, `Level` y `Resolution`.
-- `InterpolationManager.cs` — Captura, interpolación con guardia anti-teletransporte y restauración exacta de estado.
-- `DrawSideEffectPatches.cs` — Parches para evitar mutaciones de estado en métodos `Draw()`/`PostDrawLayer()` durante sub-frames.
-- `FPSMenuUI.cs` — Menú interactivo nativo activado con `F3` (mouse + teclado).
-- `FPSConfig.cs` — Persistencia en `fps_config.ini`.
-- `mod.conf` — Configuración del mod (`MajorSupportedRevision = 1`, `NoCompilation = true`).
+- `UnlockFPSMod.cs` — `ClientMod` entry point, DevConsole command registration, and `0Harmony.dll` fallback resolver.
+- `HarmonyBootstrap.cs` — Isolated Harmony 2 initialization.
+- `FrameClock.cs` — Fixed 60 UPS clock, live UPS/FPS meters, `IsFixedTimeStep`/`VSync` management, and hybrid `timeBeginPeriod(1)` + Sleep/SpinWait frame pacer.
+- `LoopPatches.cs` — Harmony patches for `MonoMain`, `Level`, and `Resolution`.
+- `InterpolationManager.cs` — State snapshot, teleport-guarded interpolation, and exact state restoration.
+- `DrawSideEffectPatches.cs` — State guards for `Draw()`/`PostDrawLayer()` side effects on interpolated sub-frames.
+- `FPSMenuUI.cs` — Native interactive `F3` menu overlay (mouse + keyboard).
+- `FPSConfig.cs` — `fps_config.ini` persistence.
+- `mod.conf` — Duck Game mod manifest (`MajorSupportedRevision = 1`, `NoCompilation = true`).

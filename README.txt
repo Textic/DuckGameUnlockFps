@@ -1,23 +1,23 @@
-# UnlockFPS — ClientMod para Duck Game (v1.1 / DG 2020+)
+# UnlockFPS — ClientMod for Duck Game (v1.1 / DG 2020+)
 
-Desbloquea los FPS por encima de 60 FPS manteniendo la simulacion fisica y de red fija a 60 UPS exactos, con interpolacion visual suave y menu interactivo integrado con la tecla F3.
+Unlocks FPS above 60 FPS while keeping physics and networking locked at 60 UPS, with smooth visual interpolation and an interactive F3 menu.
 
-## Caracteristicas
-- **Menu interactivo con F3**: funciona en cualquier pantalla (titulo, lobby, partida, pausa, arcade o editor) con mouse o teclado (Flechas + Enter, F3/ESC para cerrar).
-- **Compatible con multijugador online vanilla**: hereda de `ClientMod`, mantiene `ModHash=nomods` y no pausa la red al abrir el menu.
-- **60 UPS fijos + FPS desbloqueados**: presets rapidos `60`, `120`, `144`, `165`, `240`, `360` y `MAX` (ilimitado) o `VSync`.
-- **Interpolacion visual + suavizado sub-pixel**: movimiento fluido de patos, armas, balas, camara y fondos parallax.
-- **Correccion de efectos acoplados a `Draw()`**: animaciones `SpriteMap` a 60 Hz reales, Highlights/Replays sin acelerarse y aislamiento de RNG en particulas.
+## Features
+- Interactive F3 menu: works on any screen (title, lobby, match, pause, arcade, editor) with mouse or keyboard (Arrows + Enter, F3/ESC to close).
+- Vanilla online multiplayer compatible: inherits ClientMod (ModHash=nomods) and does not pause networking when open.
+- Fixed 60 UPS + Unlocked FPS: quick presets for 60, 120, 144, 165, 240, 360, MAX (uncapped), or VSync.
+- Visual interpolation + sub-pixel smoothing for ducks, weapons, bullets, camera, and parallax layers.
+- Fixes Draw()-coupled side effects: true 60 Hz SpriteMap animations, normal-speed Highlights/Replays, and isolated sub-frame RNG.
 
-## Controles y Comandos de Consola
-- Tecla **`F3`**: abre o cierra el menu de UnlockFPS.
-- `fpsmenu` — abre o cierra el menu desde la consola.
-- `fpscap <valor>` — cambia el limite de FPS (`0` = ilimitado, ej. `fpscap 165`, `fpscap 240`, `fpscap 0`).
-- `fpsvsync` — alterna VSync (sincroniza con los Hz de tu monitor).
-- `fpsinterp` — alterna la interpolacion visual entre ticks de 60 UPS.
-- `fpssnap` — alterna el suavizado sub-pixel (`Graphics.snap`).
-- `fpsunlock` — activa o desactiva el mod en caliente (vuelve a 60 FPS vanilla).
-- `fpsstatus` — muestra la configuracion actual y el `ModHash`.
+## Controls & Console Commands
+- F3: open or close the UnlockFPS menu.
+- fpsmenu: toggle the menu from DevConsole.
+- fpscap <value>: set FPS limit (0 = uncapped, e.g. fpscap 165, fpscap 240, fpscap 0).
+- fpsvsync: toggle VSync (sync to monitor refresh rate).
+- fpsinterp: toggle visual interpolation between 60 UPS ticks.
+- fpssnap: toggle sub-pixel smoothing (Graphics.snap).
+- fpsunlock: toggle the mod on/off live (returns to vanilla 60 FPS).
+- fpsstatus: show current settings and ModHash.
 
-## Archivo de configuracion
-Todos los cambios se guardan automaticamente en `fps_config.ini` dentro de `Mods\UnlockFPS\`.
+## Configuration
+All changes are automatically saved to fps_config.ini inside Mods\UnlockFPS\.

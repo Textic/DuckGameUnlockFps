@@ -5,8 +5,8 @@ using DuckGame;
 
 namespace UnlockFPS
 {
-    // Hereda de ClientMod (: DisabledMod : Mod) para NO alterar ModLoader.modHash
-    // y mantener 100% compatibilidad con lobbies multijugador online vanilla.
+    // Inherits ClientMod (: DisabledMod : Mod) so ModLoader.modHash remains "nomods"
+    // and online multiplayer stays 100% compatible with vanilla players.
     public class UnlockFPSMod : ClientMod
     {
         private static string _modDirectory;
@@ -28,11 +28,11 @@ namespace UnlockFPS
             try
             {
                 HarmonyBootstrap.Install();
-                DevConsole.Log("|DGGREEN|[UnlockFPS] Parches Harmony aplicados correctamente.");
+                DevConsole.Log("|DGGREEN|[UnlockFPS] Harmony patches installed successfully.");
             }
             catch (Exception ex)
             {
-                DevConsole.Log("|DGRED|[UnlockFPS] Error al inicializar Harmony: " + ex);
+                DevConsole.Log("|DGRED|[UnlockFPS] Failed to initialize Harmony: " + ex);
             }
         }
 
@@ -44,7 +44,7 @@ namespace UnlockFPS
             DevConsole.showFPS = FPSConfig.ShowFPSCounter;
             RegisterConsoleCommands();
 
-            DevConsole.Log("|DGGREEN|[UnlockFPS] Listo! " + FPSConfig.Summary() + " | Pulsa F3 para abrir el menu.");
+            DevConsole.Log("|DGGREEN|[UnlockFPS] Ready! " + FPSConfig.Summary() + " | Press F3 to open the menu.");
         }
 
         private static Assembly ResolveHarmonyFallback(object sender, ResolveEventArgs args)
@@ -85,7 +85,7 @@ namespace UnlockFPS
             {
                 if (!cmd.HasArg<int>("fps"))
                 {
-                    DevConsole.Log("|DGBLUE|[UnlockFPS] " + FPSConfig.Summary() + " | Uso: fpscap <0|60..1000>");
+                    DevConsole.Log("|DGBLUE|[UnlockFPS] " + FPSConfig.Summary() + " | Usage: fpscap <0|60..1000>");
                     return;
                 }
                 int val = cmd.Arg<int>("fps");
@@ -94,10 +94,10 @@ namespace UnlockFPS
                 FPSConfig.VSync = false;
                 FPSConfig.Save();
                 FrameClock.ApplyGraphicsSettings(true);
-                DevConsole.Log("|DGGREEN|[UnlockFPS] Limite de FPS -> " + (FPSConfig.TargetFPS == 0 ? "Ilimitado" : FPSConfig.TargetFPS + " FPS") + " (VSync OFF)");
+                DevConsole.Log("|DGGREEN|[UnlockFPS] FPS Limit -> " + (FPSConfig.TargetFPS == 0 ? "Uncapped" : FPSConfig.TargetFPS + " FPS") + " (VSync OFF)");
             })
             {
-                description = "Define el limite de FPS (0 = ilimitado, ej: fpscap 165, fpscap 240, fpscap 0)."
+                description = "Sets the FPS cap (0 = uncapped, e.g. fpscap 165, fpscap 240, fpscap 0)."
             });
 
             DevConsole.AddCommand(new CMD("fpsvsync", (Action)(() =>
@@ -105,10 +105,10 @@ namespace UnlockFPS
                 FPSConfig.VSync = !FPSConfig.VSync;
                 FPSConfig.Save();
                 FrameClock.ApplyGraphicsSettings(true);
-                DevConsole.Log("|DGGREEN|[UnlockFPS] VSync -> " + (FPSConfig.VSync ? "ON (Hz del monitor)" : "OFF"));
+                DevConsole.Log("|DGGREEN|[UnlockFPS] VSync -> " + (FPSConfig.VSync ? "ON (Monitor Hz)" : "OFF"));
             }))
             {
-                description = "Alterna VSync para sincronizar con los Hz de tu monitor."
+                description = "Toggles VSync to sync with your monitor refresh rate."
             });
 
             DevConsole.AddCommand(new CMD("fpsinterp", (Action)(() =>
@@ -117,10 +117,10 @@ namespace UnlockFPS
                 FPSConfig.Save();
                 InterpolationManager.Clear();
                 FrameClock.ApplySnapSetting();
-                DevConsole.Log("|DGGREEN|[UnlockFPS] Interpolacion visual -> " + (FPSConfig.Interpolation ? "ON" : "OFF"));
+                DevConsole.Log("|DGGREEN|[UnlockFPS] Visual Interpolation -> " + (FPSConfig.Interpolation ? "ON" : "OFF"));
             }))
             {
-                description = "Alterna la interpolacion visual entre ticks de 60 UPS."
+                description = "Toggles visual interpolation between 60 UPS ticks."
             });
 
             DevConsole.AddCommand(new CMD("fpssnap", (Action)(() =>
@@ -128,10 +128,10 @@ namespace UnlockFPS
                 FPSConfig.SmoothSubpixel = !FPSConfig.SmoothSubpixel;
                 FPSConfig.Save();
                 FrameClock.ApplySnapSetting();
-                DevConsole.Log("|DGGREEN|[UnlockFPS] Suavizado sub-pixel -> " + (FPSConfig.SmoothSubpixel ? "ON" : "OFF"));
+                DevConsole.Log("|DGGREEN|[UnlockFPS] Sub-pixel Smoothing -> " + (FPSConfig.SmoothSubpixel ? "ON" : "OFF"));
             }))
             {
-                description = "Alterna el suavizado sub-pixel (Graphics.snap)."
+                description = "Toggles sub-pixel smoothing (Graphics.snap)."
             });
 
             DevConsole.AddCommand(new CMD("fpsunlock", (Action)(() =>
@@ -140,10 +140,10 @@ namespace UnlockFPS
                 FPSConfig.Save();
                 InterpolationManager.Clear();
                 FrameClock.ApplyGraphicsSettings(true);
-                DevConsole.Log("|DGGREEN|[UnlockFPS] Desbloqueo de FPS -> " + (FPSConfig.Enabled ? "ACTIVADO" : "DESACTIVADO (60 FPS vanilla)"));
+                DevConsole.Log("|DGGREEN|[UnlockFPS] FPS Unlock -> " + (FPSConfig.Enabled ? "ENABLED" : "DISABLED (Vanilla 60 FPS)"));
             }))
             {
-                description = "Activa o desactiva por completo el mod UnlockFPS."
+                description = "Toggles the UnlockFPS mod on or off live."
             });
 
             DevConsole.AddCommand(new CMD("fpsmenu", (Action)(() =>
@@ -151,7 +151,7 @@ namespace UnlockFPS
                 FPSMenuUI.IsOpen = !FPSMenuUI.IsOpen;
             }))
             {
-                description = "Abre o cierra el menu interactivo de UnlockFPS (tambien con F3)."
+                description = "Opens or closes the interactive UnlockFPS menu (also bound to F3)."
             });
 
             DevConsole.AddCommand(new CMD("fpsstatus", (Action)(() =>
@@ -167,7 +167,7 @@ namespace UnlockFPS
                 DevConsole.Log("|DGBLUE|[UnlockFPS] " + FPSConfig.Summary() + " | ModHash=" + hash);
             }))
             {
-                description = "Muestra el estado actual de UnlockFPS y el modHash."
+                description = "Shows the current UnlockFPS configuration and ModHash."
             });
         }
     }

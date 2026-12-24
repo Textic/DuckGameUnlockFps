@@ -11,7 +11,7 @@ $fxDir   = "C:\Windows\Microsoft.NET\Framework\v4.0.30319"
 $xnaGac  = "C:\Windows\Microsoft.NET\assembly\GAC_32"
 $outDir  = Join-Path $projDir "bin"
 
-# Auto-detectar carpeta de instalacion de Duck Game si no se paso -DuckGameDir
+# Auto-detect Duck Game installation directory if -DuckGameDir was not provided
 if ([string]::IsNullOrWhiteSpace($DuckGameDir)) {
     $candidates = @(
         "E:\SteamLibrary\steamapps\common\Duck Game",
@@ -33,14 +33,14 @@ if ([string]::IsNullOrWhiteSpace($DuckGameDir)) {
 }
 
 if ([string]::IsNullOrWhiteSpace($DuckGameDir) -or -not (Test-Path (Join-Path $DuckGameDir "DuckGame.exe"))) {
-    throw "No se encontro DuckGame.exe. Especifica la ruta con: .\build.ps1 -DuckGameDir 'C:\Ruta\A\Duck Game'"
+    throw "DuckGame.exe not found. Specify the path with: .\build.ps1 -DuckGameDir 'C:\Path\To\Duck Game'"
 }
 
-# Localizar Roslyn csc.dll dentro del SDK de .NET instalado
+# Locate Roslyn csc.dll inside the installed .NET SDK
 $roslynCsc = Get-ChildItem "C:\Program Files\dotnet\sdk\*\Roslyn\bincore\csc.dll" -ErrorAction SilentlyContinue |
     Sort-Object FullName -Descending | Select-Object -First 1 -ExpandProperty FullName
 if (-not $roslynCsc) {
-    throw "No se encontro Roslyn csc.dll en 'C:\Program Files\dotnet\sdk'. Instala el .NET SDK."
+    throw "Roslyn csc.dll not found under 'C:\Program Files\dotnet\sdk'. Please install the .NET SDK."
 }
 
 New-Item -ItemType Directory -Force -Path $outDir | Out-Null
@@ -54,7 +54,7 @@ $harmonyDll   = Join-Path $DuckGameDir "0Harmony.dll"
 if (-not (Test-Path $harmonyDll)) {
     $localHarmony = Join-Path $projDir "0Harmony.dll"
     if (Test-Path $localHarmony) { $harmonyDll = $localHarmony }
-    else { throw "No se encontro 0Harmony.dll en '$DuckGameDir' ni en '$projDir'." }
+    else { throw "0Harmony.dll not found in '$DuckGameDir' or '$projDir'." }
 }
 
 $outDll = Join-Path $outDir "UnlockFPS.dll"
@@ -90,19 +90,19 @@ $argsList = @(
     "/r:$xnaGraphics"
 ) + $sources
 
-Write-Host "Compilando UnlockFPS.dll contra '$dgExe'..."
+Write-Host "Building UnlockFPS.dll against '$dgExe'..."
 & dotnet @argsList
 if ($LASTEXITCODE -ne 0) {
-    throw "Error de compilacion Roslyn csc.dll (exit code $LASTEXITCODE)"
+    throw "Roslyn csc.dll compilation failed (exit code $LASTEXITCODE)"
 }
 
-Write-Host "Compilacion exitosa: $outDll"
+Write-Host "Build succeeded: $outDll"
 
 if ($SkipInstall) {
     return
 }
 
-# Auto-detectar carpeta de Mods del usuario si no se paso -InstallDir
+# Auto-detect user Duck Game Mods directory if -InstallDir was not provided
 if ([string]::IsNullOrWhiteSpace($InstallDir)) {
     $roots = @(
         (Join-Path $env:APPDATA "DuckGame"),
@@ -125,7 +125,7 @@ if ([string]::IsNullOrWhiteSpace($InstallDir)) {
 }
 
 if ([string]::IsNullOrWhiteSpace($InstallDir)) {
-    Write-Warning "No se pudo detectar la carpeta de Mods automaticamente. Usa -InstallDir para instalar."
+    Write-Warning "Could not auto-detect Duck Game Mods directory. Pass -InstallDir to install."
     return
 }
 
@@ -134,4 +134,4 @@ Copy-Item -Force $outDll (Join-Path $InstallDir "UnlockFPS.dll")
 Copy-Item -Force (Join-Path $projDir "mod.conf") (Join-Path $InstallDir "mod.conf")
 Copy-Item -Force (Join-Path $projDir "README.txt") (Join-Path $InstallDir "README.txt")
 
-Write-Host "Instalado en: $InstallDir"
+Write-Host "Installed to: $InstallDir"

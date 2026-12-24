@@ -32,7 +32,7 @@ namespace UnlockFPS
         private static bool _inputInitialized;
         private static Vec2 _mouseCanvasPos;
 
-        // Colores estilo Duck Game (premultiplicados para BlendState.AlphaBlend)
+        // Duck Game dark theme colors (premultiplied for BlendState.AlphaBlend)
         private static readonly Color ColBackdrop = Color.Black * 0.62f;
         private static readonly Color ColPanelBg = new Color(16, 20, 28) * 0.96f;
         private static readonly Color ColHeaderBg = new Color(26, 34, 48);
@@ -111,7 +111,7 @@ namespace UnlockFPS
             return new Vec2((ms.X / w) * CanvasW, (ms.Y / h) * CanvasH);
         }
 
-        // Llamado en cada ciclo de MonoMain.Update (incluso cuando esta pausado o con FPS desactivado)
+        // Called every MonoMain.Update cycle (even when paused or when FPS unlock is OFF)
         public static void UpdateInput()
         {
             SuppressInputThisTick = false;
@@ -119,7 +119,6 @@ namespace UnlockFPS
             if (!MonoMain.started || NetworkDebugger.enabled)
                 return;
 
-            // Solo procesar input si la ventana tiene foco
             if (MonoMain.instance == null || !MonoMain.instance.IsActive)
             {
                 _inputInitialized = false;
@@ -139,7 +138,7 @@ namespace UnlockFPS
 
             bool typingText = DevConsole.open || DuckNetwork.core.enteringText || Editor.enteringText;
 
-            // Abrir / cerrar con F3
+            // Toggle menu with F3
             if (FPSConfig.MenuHotkey && !typingText && KeyJustPressed(keys, XnaInput.Keys.F3))
             {
                 IsOpen = !IsOpen;
@@ -161,11 +160,11 @@ namespace UnlockFPS
                 return;
             }
 
-            // Menu abierto: mantener cursor visible y bloquear input al juego
+            // Keep cursor visible and block game input while menu is open
             SuppressInputThisTick = true;
             Graphics.mouseVisible = true;
 
-            // Cerrar con ESC
+            // Close on ESC
             if (KeyJustPressed(keys, XnaInput.Keys.Escape))
             {
                 IsOpen = false;
@@ -175,7 +174,7 @@ namespace UnlockFPS
                 return;
             }
 
-            // Navegacion por teclado
+            // Keyboard navigation
             if (KeyJustPressed(keys, XnaInput.Keys.Up) || KeyJustPressed(keys, XnaInput.Keys.W))
             {
                 _selectedRow = (_selectedRow + RowCount - 1) % RowCount;
@@ -199,7 +198,7 @@ namespace UnlockFPS
                 ActivateRow(_selectedRow, 1);
             }
 
-            // Interaccion con mouse
+            // Mouse interaction
             _mouseCanvasPos = GetMouseOnCanvas(mouse);
             bool mouseMoved = mouse.X != _prevMouse.X || mouse.Y != _prevMouse.Y;
             bool leftClicked = mouse.LeftButton == XnaInput.ButtonState.Pressed &&
@@ -222,7 +221,7 @@ namespace UnlockFPS
                         _selectedRow = r;
                     }
 
-                    // Fila 1 = presets de FPS clicables directamente
+                    // Row 1 = directly clickable FPS preset pills
                     if (r == 1)
                     {
                         float pillsX = PanelX + 156f;
@@ -253,7 +252,7 @@ namespace UnlockFPS
                 }
             }
 
-            // Clic fuera del panel cierra el menu
+            // Clicking outside the panel closes the menu
             if (leftClicked)
             {
                 if (mx < PanelX || mx > PanelX + PanelW || my < PanelY || my > PanelY + PanelH)
@@ -303,7 +302,7 @@ namespace UnlockFPS
         {
             switch (row)
             {
-                case 0: // Desbloquear FPS
+                case 0: // Unlock FPS
                     FPSConfig.Enabled = !FPSConfig.Enabled;
                     FPSConfig.Save();
                     InterpolationManager.Clear();
@@ -311,7 +310,7 @@ namespace UnlockFPS
                     PlayClick(false);
                     break;
 
-                case 1: // Limite de FPS
+                case 1: // FPS Limit
                     StepFpsPreset(dir);
                     break;
 
@@ -323,7 +322,7 @@ namespace UnlockFPS
                     PlayClick(false);
                     break;
 
-                case 3: // Interpolacion Visual
+                case 3: // Visual Interpolation
                     FPSConfig.Interpolation = !FPSConfig.Interpolation;
                     FPSConfig.Save();
                     InterpolationManager.Clear();
@@ -331,21 +330,21 @@ namespace UnlockFPS
                     PlayClick(false);
                     break;
 
-                case 4: // Suavizado Sub-pixel
+                case 4: // Sub-pixel Smoothing
                     FPSConfig.SmoothSubpixel = !FPSConfig.SmoothSubpixel;
                     FPSConfig.Save();
                     FrameClock.ApplySnapSetting();
                     PlayClick(false);
                     break;
 
-                case 5: // Contador UPS / FPS
+                case 5: // UPS / FPS Counter
                     FPSConfig.ShowFPSCounter = !FPSConfig.ShowFPSCounter;
                     DevConsole.showFPS = FPSConfig.ShowFPSCounter;
                     FPSConfig.Save();
                     PlayClick(false);
                     break;
 
-                case 6: // Restaurar valores
+                case 6: // Reset to Defaults
                     FPSConfig.ResetDefaults();
                     DevConsole.showFPS = FPSConfig.ShowFPSCounter;
                     InterpolationManager.Clear();
@@ -353,7 +352,7 @@ namespace UnlockFPS
                     PlayClick(false);
                     break;
 
-                case 7: // Cerrar menu
+                case 7: // Close Menu
                     IsOpen = false;
                     PlayClick(false);
                     break;
@@ -401,54 +400,54 @@ namespace UnlockFPS
                     null,
                     _camera.getMatrix());
 
-                // Fondo atenuado
+                // Dimmed backdrop
                 Graphics.DrawRect(new Vec2(0f, 0f), new Vec2(CanvasW, CanvasH), ColBackdrop, 0.80f, true, 1f);
 
-                // Caja principal + borde doble
+                // Main panel + border
                 Graphics.DrawRect(new Vec2(PanelX - 2f, PanelY - 2f), new Vec2(PanelX + PanelW + 2f, PanelY + PanelH + 2f), ColBorder, 0.81f, true, 1f);
                 Graphics.DrawRect(new Vec2(PanelX, PanelY), new Vec2(PanelX + PanelW, PanelY + PanelH), ColPanelBg, 0.82f, true, 1f);
 
-                // Cabecera
+                // Header bar
                 Graphics.DrawRect(new Vec2(PanelX, PanelY), new Vec2(PanelX + PanelW, PanelY + 42f), ColHeaderBg, 0.83f, true, 1f);
                 Graphics.DrawRect(new Vec2(PanelX, PanelY + 42f), new Vec2(PanelX + PanelW, PanelY + 43f), ColBorderInner, 0.84f, true, 1f);
 
-                // Titulo
+                // Title
                 _font.scale = new Vec2(1.5f, 1.5f);
                 _font.Draw("UNLOCK FPS", PanelX + 12f, PanelY + 9f, ColAccent, 0.86f, null, false);
 
-                // Medidores en vivo UPS / FPS
+                // Live UPS / FPS meter
                 _font.scale = new Vec2(1f, 1f);
                 string liveStats = string.Format("{0} UPS  |  {1} FPS", FrameClock.CurrentUPS, FrameClock.CurrentFPS);
                 float statsW = _font.GetWidth(liveStats, false, null);
                 Color statsCol = (FrameClock.CurrentFPS > 65) ? ColOn : ColWarn;
                 _font.Draw(liveStats, PanelX + PanelW - statsW - 12f, PanelY + 10f, statsCol, 0.86f, null, false);
 
-                // Subtitulo estado online
+                // Online compatibility subtitle
                 bool vanillaOnline = (GetModHashSafe() == "nomods");
-                string sub = vanillaOnline ? "CLIENTMOD  -  ONLINE VANILLA OK" : "CLIENTMOD  -  MODS ACTIVOS";
+                string sub = vanillaOnline ? "CLIENTMOD  -  ONLINE VANILLA OK" : "CLIENTMOD  -  OTHER MODS ACTIVE";
                 _font.Draw(sub, PanelX + 12f, PanelY + 28f, vanillaOnline ? ColOn : ColMuted, 0.86f, null, false);
 
-                // Filas de opciones
+                // Option rows
                 float rowsStartY = PanelY + 52f;
                 float rowH = 22f;
 
-                DrawToggleRow(0, rowsStartY, rowH, "Desbloquear FPS", FPSConfig.Enabled, "ON", "OFF (60)");
+                DrawToggleRow(0, rowsStartY, rowH, "Unlock FPS", FPSConfig.Enabled, "ON", "OFF (60)");
                 DrawPresetRow(1, rowsStartY + rowH * 1f, rowH);
-                DrawToggleRow(2, rowsStartY + rowH * 2f, rowH, "VSync (Hz monitor)", FPSConfig.VSync, "ON", "OFF");
-                DrawToggleRow(3, rowsStartY + rowH * 3f, rowH, "Interpolacion Visual", FPSConfig.Interpolation, "ON (SUAVE)", "OFF");
-                DrawToggleRow(4, rowsStartY + rowH * 4f, rowH, "Suavizado Sub-pixel", FPSConfig.SmoothSubpixel, "ON", "OFF");
-                DrawToggleRow(5, rowsStartY + rowH * 5f, rowH, "Contador UPS / FPS", DevConsole.showFPS, "VISIBLE", "OCULTO");
-                DrawActionRow(6, rowsStartY + rowH * 6f, rowH, "Restaurar Valores", "[ RESET ]", ColWarn);
-                DrawActionRow(7, rowsStartY + rowH * 7f, rowH, "Cerrar Menu", "[ F3 / ESC ]", ColAccent);
+                DrawToggleRow(2, rowsStartY + rowH * 2f, rowH, "VSync (Monitor Hz)", FPSConfig.VSync, "ON", "OFF");
+                DrawToggleRow(3, rowsStartY + rowH * 3f, rowH, "Visual Interpolation", FPSConfig.Interpolation, "ON (SMOOTH)", "OFF");
+                DrawToggleRow(4, rowsStartY + rowH * 4f, rowH, "Sub-pixel Smoothing", FPSConfig.SmoothSubpixel, "ON", "OFF");
+                DrawToggleRow(5, rowsStartY + rowH * 5f, rowH, "UPS / FPS Counter", DevConsole.showFPS, "SHOWN", "HIDDEN");
+                DrawActionRow(6, rowsStartY + rowH * 6f, rowH, "Reset to Defaults", "[ RESET ]", ColWarn);
+                DrawActionRow(7, rowsStartY + rowH * 7f, rowH, "Close Menu", "[ F3 / ESC ]", ColAccent);
 
-                // Pie de pagina con ayuda
+                // Footer hints
                 float footerY = PanelY + PanelH - 32f;
                 Graphics.DrawRect(new Vec2(PanelX, footerY), new Vec2(PanelX + PanelW, footerY + 1f), ColBorderInner, 0.84f, true, 1f);
                 _font.scale = new Vec2(0.85f, 0.85f);
-                _font.Draw("Mouse o Flechas + Enter   |   F3 / ESC: Cerrar", PanelX + 12f, footerY + 7f, ColMuted, 0.86f, null, false);
-                _font.Draw("Cambios aplicados al instante y guardados en fps_config.ini", PanelX + 12f, footerY + 18f, new Color(105, 120, 142, 255), 0.86f, null, false);
+                _font.Draw("Mouse or Arrows + Enter   |   F3 / ESC: Close", PanelX + 12f, footerY + 7f, ColMuted, 0.86f, null, false);
+                _font.Draw("Changes apply live and auto-save to fps_config.ini", PanelX + 12f, footerY + 18f, new Color(105, 120, 142), 0.86f, null, false);
 
-                // Pequeño cursor visual dentro del canvas para feedback exacto
+                // Subtle in-panel cursor dot for exact pointer alignment
                 float cx = _mouseCanvasPos.x;
                 float cy = _mouseCanvasPos.y;
                 if (cx >= PanelX && cx <= PanelX + PanelW && cy >= PanelY && cy <= PanelY + PanelH)
@@ -514,7 +513,7 @@ namespace UnlockFPS
             _font.scale = new Vec2(1f, 1f);
             bool sel = (row == _selectedRow);
             string prefix = sel ? "> " : "  ";
-            _font.Draw(prefix + "Limite FPS", PanelX + 16f, y + 6f, sel ? Color.White : ColText, 0.86f, null, false);
+            _font.Draw(prefix + "FPS Limit", PanelX + 16f, y + 6f, sel ? Color.White : ColText, 0.86f, null, false);
 
             float pillsX = PanelX + 156f;
             float pillW = 32f;
