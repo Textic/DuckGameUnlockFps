@@ -32,23 +32,23 @@ namespace UnlockFPS
         private static bool _inputInitialized;
         private static Vec2 _mouseCanvasPos;
 
-        // Colores estilo Duck Game (limpio, oscuro y de alto contraste)
-        private static readonly Color ColBackdrop = new Color(0, 0, 0, 150);
-        private static readonly Color ColPanelBg = new Color(16, 20, 28, 242);
-        private static readonly Color ColHeaderBg = new Color(26, 34, 48, 255);
-        private static readonly Color ColBorder = new Color(92, 184, 255, 255);
-        private static readonly Color ColBorderInner = new Color(42, 54, 74, 255);
-        private static readonly Color ColRowHover = new Color(38, 54, 78, 235);
-        private static readonly Color ColRowAlt = new Color(22, 27, 37, 210);
-        private static readonly Color ColText = new Color(235, 240, 248, 255);
-        private static readonly Color ColMuted = new Color(145, 160, 180, 255);
-        private static readonly Color ColAccent = new Color(110, 205, 255, 255);
-        private static readonly Color ColOn = new Color(95, 230, 125, 255);
-        private static readonly Color ColOff = new Color(240, 100, 100, 255);
-        private static readonly Color ColWarn = new Color(255, 205, 85, 255);
-        private static readonly Color ColPillBg = new Color(32, 42, 58, 255);
-        private static readonly Color ColPillActive = new Color(60, 145, 225, 255);
-        private static readonly Color ColPillHover = new Color(55, 76, 108, 255);
+        // Colores estilo Duck Game (premultiplicados para BlendState.AlphaBlend)
+        private static readonly Color ColBackdrop = Color.Black * 0.62f;
+        private static readonly Color ColPanelBg = new Color(16, 20, 28) * 0.96f;
+        private static readonly Color ColHeaderBg = new Color(26, 34, 48);
+        private static readonly Color ColBorder = new Color(92, 184, 255);
+        private static readonly Color ColBorderInner = new Color(42, 54, 74);
+        private static readonly Color ColRowHover = new Color(40, 58, 86) * 0.95f;
+        private static readonly Color ColRowAlt = new Color(22, 28, 39) * 0.90f;
+        private static readonly Color ColText = new Color(235, 240, 248);
+        private static readonly Color ColMuted = new Color(145, 160, 180);
+        private static readonly Color ColAccent = new Color(110, 205, 255);
+        private static readonly Color ColOn = new Color(95, 230, 125);
+        private static readonly Color ColOff = new Color(240, 100, 100);
+        private static readonly Color ColWarn = new Color(255, 205, 85);
+        private static readonly Color ColPillBg = new Color(32, 42, 58);
+        private static readonly Color ColPillActive = new Color(60, 145, 225);
+        private static readonly Color ColPillHover = new Color(55, 76, 108);
 
         public static void Initialize()
         {
@@ -63,7 +63,7 @@ namespace UnlockFPS
             }
             if (_font == null)
             {
-                _font = new BitmapFont("biosFont", 8, -1);
+                _font = new BitmapFont("biosFontCaseSensitive", 8, -1);
             }
         }
 
@@ -393,7 +393,7 @@ namespace UnlockFPS
             try
             {
                 Graphics.screen.Begin(
-                    SpriteSortMode.FrontToBack,
+                    SpriteSortMode.BackToFront,
                     BlendState.AlphaBlend,
                     SamplerState.PointClamp,
                     DepthStencilState.None,
