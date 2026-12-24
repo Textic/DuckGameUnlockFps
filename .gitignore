@@ -1,0 +1,15 @@
+# Build outputs
+bin/
+obj/
+*.dll
+*.pdb
+*.exe
+*.hash
+*_build.log
+
+# User / local config
+fps_config.ini
+*.user
+*.suo
+.vs/
+.vscode/
